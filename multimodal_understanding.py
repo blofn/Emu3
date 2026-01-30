@@ -8,13 +8,13 @@ from emu3.mllm.processing_emu3 import Emu3Processor
 
 
 # model path
-EMU_HUB = "BAAI/Emu3-Chat"
-VQ_HUB = "BAAI/Emu3-VisionTokenizer"
+EMU_HUB = "/mnt/data/dengjunhang/model/Emu3-Chat"
+VQ_HUB = "/mnt/data/dengjunhang/model/Emu3-VisionTokenizer"
 
 # prepare model and processor
 model = AutoModelForCausalLM.from_pretrained(
     EMU_HUB,
-    device_map="cuda:0",
+    device_map="cuda:3",
     torch_dtype=torch.bfloat16,
     attn_implementation="flash_attention_2",
     trust_remote_code=True,
@@ -45,10 +45,10 @@ GENERATION_CONFIG = GenerationConfig(pad_token_id=tokenizer.pad_token_id, bos_to
 
 # generate
 outputs = model.generate(
-    inputs.input_ids.to("cuda:0"),
+    inputs.input_ids.to("cuda:3"),
     GENERATION_CONFIG,
     max_new_tokens=1024,
-    attention_mask=inputs.attention_mask.to("cuda:0"),
+    attention_mask=inputs.attention_mask.to("cuda:3"),
 )
 
 outputs = outputs[:, inputs.input_ids.shape[-1]:]

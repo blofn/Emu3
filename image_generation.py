@@ -9,13 +9,13 @@ from emu3.mllm.processing_emu3 import Emu3Processor
 
 
 # model path
-EMU_HUB = "BAAI/Emu3-Gen"
-VQ_HUB = "BAAI/Emu3-VisionTokenizer"
+EMU_HUB = "/mnt/data/dengjunhang/model/Emu3-Gen"
+VQ_HUB = "/mnt/data/dengjunhang/model/Emu3-VisionTokenizer"
 
 # prepare model and processor
 model = AutoModelForCausalLM.from_pretrained(
     EMU_HUB,
-    device_map="cuda:0",
+    device_map="cuda:3",
     torch_dtype=torch.bfloat16,
     attn_implementation="flash_attention_2",
     trust_remote_code=True,
@@ -24,7 +24,7 @@ model.eval()
 
 tokenizer = AutoTokenizer.from_pretrained(EMU_HUB, trust_remote_code=True, padding_side="left")
 image_processor = AutoImageProcessor.from_pretrained(VQ_HUB, trust_remote_code=True)
-image_tokenizer = AutoModel.from_pretrained(VQ_HUB, device_map="cuda:0", trust_remote_code=True).eval()
+image_tokenizer = AutoModel.from_pretrained(VQ_HUB, device_map="cuda:3", trust_remote_code=True).eval()
 processor = Emu3Processor(image_processor, image_tokenizer, tokenizer)
 
 # prepare input
@@ -62,7 +62,7 @@ logits_processor = LogitsProcessorList([
     UnbatchedClassifierFreeGuidanceLogitsProcessor(
         classifier_free_guidance,
         model,
-        unconditional_ids=neg_inputs.input_ids.to("cuda:0"),
+        unconditional_ids=neg_inputs.input_ids.to("cuda:3"),
     ),
     PrefixConstrainedLogitsProcessor(
         constrained_fn ,
@@ -72,10 +72,10 @@ logits_processor = LogitsProcessorList([
 
 # generate
 outputs = model.generate(
-    pos_inputs.input_ids.to("cuda:0"),
+    pos_inputs.input_ids.to("cuda:3"),
     GENERATION_CONFIG,
     logits_processor=logits_processor,
-    attention_mask=pos_inputs.attention_mask.to("cuda:0"),
+    attention_mask=pos_inputs.attention_mask.to("cuda:3"),
 )
 
 for idx_i, out in enumerate(outputs):
